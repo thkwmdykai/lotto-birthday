@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>생일 로또 번호 뽑기 · 1~1255회 역대 성적표</title>
-<meta name="description" content="생일·기념일을 넣으면 6개 로또 번호를 뽑아주고, 동행복권 1~1255회 역대 당첨번호 전수 시뮬레이션 성적표와 스레드·인스타 공유 카드를 만들어줘요." />
+<meta name="description" content="생일·기념일을 넣으면 6개 로또 번호를 뽑아주고, 동행복권 1~1255회 역대 당첨번호 전수 시뮬레이션 성적표와 스레드·인스타 공유 카드를 만들어줘요. 동행복권 로또 용지의 QR도 카메라로 스캔해 당첨 확인과 역대 성적을 바로 볼 수 있어요." />
 <meta name="theme-color" content="#0B1026" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="생일 로또" />
@@ -342,6 +342,120 @@
   .card-preview { margin-top: 12px; display: grid; gap: 6px; justify-items: center; }
   .card-preview img { width: 100%; max-width: 300px; border-radius: 18px; display: block; box-shadow: 0 12px 28px rgba(0, 0, 0, .22); }
   .card-preview .tiny { text-align: center; }
+  /* QR tickets */
+  .ticket-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .ticket-head .eyebrow { margin-bottom: 2px; }
+  .ticket-head .h2 { margin: 0; }
+  .ticket-head .badge { margin-top: 4px; flex: none; }
+  .scan-actions { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 8px; margin-top: 12px; }
+  .scan-actions .btn { min-height: 48px; padding: 0 8px; font-size: 13px; }
+  .scan-actions .btn.primary { font-size: 14px; }
+  .scanner { margin-top: 12px; }
+  .scan-stage {
+    position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 18px; overflow: hidden;
+    background: #05070F; border: 1px solid var(--line);
+  }
+  .scan-stage video { width: 100%; height: 100%; object-fit: cover; display: block; background: #05070F; }
+  .scan-frame {
+    position: absolute; left: 50%; top: 50%; width: 56%; aspect-ratio: 1 / 1;
+    transform: translate(-50%, -50%); border-radius: 18px;
+    border: 3px solid rgba(255, 255, 255, .95);
+    box-shadow: 0 0 0 999px rgba(5, 7, 15, .42), inset 0 0 0 1px rgba(0, 0, 0, .18);
+    pointer-events: none;
+  }
+  .scan-status { margin: 10px 2px 0; min-height: 36px; font-size: 12.5px; font-weight: 600; color: var(--quiet); line-height: 1.45; }
+  .scan-status.warn { color: var(--warn); }
+  .scan-btn-row { display: grid; gap: 8px; margin-top: 6px; }
+  .paste-toggle { margin: 8px auto 0; }
+  .paste-row { margin-top: 2px; }
+  .ticket-list { margin-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .ticket-empty { font-size: 13px; color: var(--quiet); line-height: 1.6; text-align: center; padding: 16px 10px; }
+  .ticket-empty b { color: var(--text); }
+  .round-card {
+    background: var(--card-soft); border: 1px solid var(--line); border-radius: 18px;
+    padding: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0;
+  }
+  .round-card.flash { animation: flashcard .9s ease-out; }
+  @keyframes flashcard { 0% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+  .round-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .round-title { font-size: 15px; font-weight: 800; letter-spacing: -.02em; }
+  .round-date { margin-left: 6px; font-size: 11.5px; color: var(--quiet); font-weight: 600; }
+  .mini-btn {
+    flex: none; border: 0; background: transparent; color: var(--quiet); font-size: 11.5px; font-weight: 700;
+    padding: 7px 8px; min-height: 32px; border-radius: 9px; cursor: pointer; white-space: nowrap;
+    transition: transform .12s ease-out, background-color .15s ease-out, color .15s ease-out;
+  }
+  .mini-btn:active { transform: scale(.96); }
+  .mini-btn.armed { color: var(--bad); background: var(--bad-bg); font-weight: 800; }
+  .round-draw {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 5px; background: var(--fill);
+    border-radius: 12px; padding: 8px 10px; font-size: 12px; color: var(--quiet); min-width: 0;
+  }
+  .round-draw .k { flex: none; font-size: 11.5px; margin-right: 2px; }
+  .round-draw .ball { width: 26px; height: 26px; font-size: 12px; }
+  .round-draw .upcoming { font-weight: 800; color: var(--warn); }
+  .round-games { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .ticket-game {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 10px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0;
+  }
+  .tg-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .tg-type {
+    flex: none; display: inline-flex; align-items: center; justify-content: center; height: 22px;
+    padding: 0 7px; border-radius: 999px; background: var(--accent-soft); color: var(--gold);
+    font-size: 11px; font-weight: 800; white-space: nowrap;
+  }
+  .tg-balls { flex: 1 1 auto; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; min-width: 0; max-width: 206px; }
+  .tg-balls .ball { width: 100%; height: auto; aspect-ratio: 1 / 1; font-size: clamp(11px, 3.3vw, 13px); }
+  .tg-del {
+    flex: none; width: 32px; height: 32px; border: 0; border-radius: 10px; background: transparent;
+    color: var(--faint); font-size: 14px; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: transform .12s ease-out, background-color .15s ease-out, color .15s ease-out, width .12s ease-out;
+  }
+  .tg-del:active { transform: scale(.94); }
+  .tg-del.armed { width: auto; padding: 0 8px; color: var(--bad); background: var(--bad-bg); font-size: 11.5px; }
+  .tg-draw { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; font-size: 12px; color: var(--quiet); line-height: 1.45; }
+  .tg-draw b { font-weight: 800; color: var(--text); }
+  .tg-draw.hit { color: var(--good); background: var(--good-bg); border-radius: 10px; padding: 7px 9px; font-weight: 700; }
+  .tg-draw.hit b { color: var(--good); }
+  .tg-draw.pending { color: var(--warn); font-weight: 600; }
+  .tg-draw .match-balls { display: inline-flex; align-items: center; gap: 3px; margin-left: 2px; }
+  .tg-draw .ball { width: 21px; height: 21px; font-size: 10.5px; }
+  .tg-draw .plus { font-size: 11px; }
+  .tg-hist-btn {
+    display: flex; align-items: center; gap: 6px; width: 100%; min-height: 40px; padding: 6px 9px;
+    border: 0; border-radius: 10px; background: var(--fill); color: var(--text);
+    font-size: 12px; font-weight: 700; text-align: left; cursor: pointer;
+    transition: transform .12s ease-out, background-color .15s ease-out;
+  }
+  .tg-hist-btn:active { transform: scale(.985); }
+  .tg-hist-btn > span:first-child { flex: none; white-space: nowrap; }
+  .tg-hist-btn .tg-hist-sum {
+    margin-left: auto; flex: 1 1 auto; color: var(--quiet); font-weight: 600; font-size: 11.5px; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; min-width: 0; text-align: right;
+  }
+  .tg-hist-btn .chev { width: 14px; height: 14px; flex: none; }
+  .tg-hist-btn.open .chev { transform: rotate(180deg); }
+  .tg-hist-panel { margin-top: 2px; background: var(--fill); border-radius: 12px; padding: 10px; overflow-wrap: anywhere; }
+  .hist-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .hist-top .k { font-size: 11.5px; }
+  .tg-hist-panel .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+  .tg-hist-panel .stat { background: var(--card); padding: 8px 9px; border-radius: 11px; }
+  .tg-hist-panel .stat .k { font-size: 10.5px; }
+  .tg-hist-panel .stat b { font-size: 12.5px; margin-top: 1px; white-space: normal; overflow-wrap: anywhere; line-height: 1.28; }
+  .tg-hist-panel .stat b.sm { font-size: 11.5px; }
+  .tg-hist-panel .stat b.md { font-size: 12px; }
+  .tg-hist-panel .stat.primary { background: var(--accent-soft); }
+  .tg-hist-panel .stat.primary b { font-size: 12.5px; }
+  .tg-hist-panel .ranks { margin-top: 8px; }
+  .tg-hist-panel .rank-row { grid-template-columns: 32px minmax(0, 1fr) auto 16px; min-height: 40px; padding: 0 4px; }
+  .tg-hist-panel .rank-name { font-size: 13px; }
+  .tg-hist-panel .rank-count, .tg-hist-panel .rank-amt { font-size: 12.5px; }
+  .tg-hist-panel .rank-detail { background: var(--card); }
+  .tg-hist-panel .win-line { font-size: 12.5px; }
+  .tg-hist-note { margin: 8px 0 0; font-size: 11px; color: var(--quiet); line-height: 1.45; }
+  .ticket-privacy { margin-top: 12px; }
   /* footer & toast */
   .foot { padding: 4px 6px 0; display: grid; gap: 4px; }
   .foot p { margin: 0; font-size: 11.5px; color: var(--quiet); line-height: 1.55; }
@@ -374,7 +488,7 @@
         <h1>생일·기념일로<br />로또 번호 뽑기</h1>
       </div>
     </div>
-    <p class="lead">생일이나 기념일을 넣으면 그 날짜로만 6개 번호를 뽑아 <b>1~1255회 역대 성적표</b>까지 보여줘요. 스레드·인스타 스토리 공유 카드도 한 번에!</p>
+    <p class="lead">생일이나 기념일을 넣으면 그 날짜로만 6개 번호를 뽑아 <b>1~1255회 역대 성적표</b>까지 보여줘요. 스레드·인스타 스토리 공유 카드도 한 번에!<br />산 로또 용지는 <b>QR 스캔</b> 한 번으로 당첨 확인과 역대 성적을 볼 수 있어요.</p>
   </header>
 
   <section class="card" aria-label="번호 만들기">
@@ -431,14 +545,55 @@
     </div>
   </section>
 
+  <section class="card" id="ticketCard" aria-labelledby="ticketTitle">
+    <div class="ticket-head">
+      <div>
+        <p class="eyebrow">로또 용지</p>
+        <h2 class="h2" id="ticketTitle">🎟️ 내가 산 로또 · QR 스캔</h2>
+      </div>
+      <span class="badge" id="ticketCountBadge" hidden>0게임</span>
+    </div>
+    <p class="sub">동행복권 용지의 QR을 찍으면 <b>회차와 최대 5게임</b>을 한 번에 읽어 이 기기에만 저장하고, 그 회차 당첨 결과와 <b>1~1255회 역대 성적</b>을 바로 대조해요.</p>
+
+    <div class="scan-actions" id="scanActions">
+      <button type="button" class="btn primary" id="scanOpenBtn">📷 카메라로 QR 스캔</button>
+      <button type="button" class="btn" id="photoPickBtn">🖼️ 사진으로 불러오기</button>
+    </div>
+    <input type="file" id="photoInput" accept="image/*" capture="environment" hidden />
+
+    <div class="scanner" id="scannerBox" hidden>
+      <div class="scan-stage">
+        <video id="scanVideo" playsinline muted autoplay></video>
+        <div class="scan-frame" aria-hidden="true"></div>
+      </div>
+      <p class="scan-status" id="scanStatus" role="status"></p>
+      <div class="scan-btn-row">
+        <button type="button" class="btn" id="scanCloseBtn">카메라 닫기</button>
+      </div>
+    </div>
+
+    <button type="button" class="underline-btn paste-toggle" id="pasteToggleBtn" aria-expanded="false" aria-controls="pasteRow">QR 문자열 직접 붙여넣기</button>
+    <div class="input-row paste-row" id="pasteRow" hidden>
+      <input class="input" id="qrPasteInput" type="text" autocomplete="off" spellcheck="false"
+             placeholder="m.dhlottery.co.kr/qr.do?...&v=1256q..." aria-label="로또 QR 문자열 붙여넣기" enterkeyhint="done" />
+      <button type="button" class="btn primary" id="qrPasteBtn">읽기</button>
+    </div>
+    <div class="err" id="ticketErr" role="alert" hidden></div>
+
+    <div class="ticket-list" id="ticketList"></div>
+    <p class="tiny ticket-privacy">🔒 카메라·사진·QR은 이 브라우저 안에서만 처리되고, 저장한 용지 기록은 이 기기의 저장소(localStorage)에만 남아요. 서버로 보내지 않아요.</p>
+  </section>
+
   <footer class="foot">
     <p>당첨번호·당첨금: 동행복권 공식 조회 결과 (1~1255회 · 2002-12-07 ~ 2026-12-19 추첨 기준)</p>
     <p>1게임 1,000원 · 세전 실제 당첨금 기준 시뮬레이션이에요. 재미와 참고용이며 실제 당첨을 보장하지 않아요.</p>
+    <p>📷 QR로 읽은 기록은 이 브라우저(localStorage)에만 저장되고 어디로도 전송되지 않아요.</p>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="lotto-data.js"></script>
+<script src="vendor/jsQR.min.js"></script>
 <script>
 (function () {
   'use strict';
@@ -450,6 +605,10 @@
   var FIRST_ROUND = ROUNDS[0] || [1, '', [], 0];
   var LAST_ROUND = ROUNDS[N_ROUNDS - 1] || [1255, '', [], 0];
   var SITE_HOST = 'thkwmdykai.github.io/lotto-birthday';
+  var LAST_ROUND_NO = LAST_ROUND[0];
+  var ROUND_MAP = {};
+  for (var ri = 0; ri < ROUNDS.length; ri++) ROUND_MAP[ROUNDS[ri][0]] = ROUNDS[ri];
+  var TICKET_STORE_KEY = 'lottoBirthdayTicketsV1';
 
   var BIRTH_LABELS = [
     { code: 'me', name: '내 생일' },
@@ -504,7 +663,22 @@
     cardPreview: document.getElementById('cardPreview'),
     cardImg: document.getElementById('cardImg'),
     toast: document.getElementById('toast'),
-    foot: document.querySelector('.foot')
+    foot: document.querySelector('.foot'),
+    ticketCountBadge: document.getElementById('ticketCountBadge'),
+    scanActions: document.getElementById('scanActions'),
+    scanOpenBtn: document.getElementById('scanOpenBtn'),
+    photoPickBtn: document.getElementById('photoPickBtn'),
+    photoInput: document.getElementById('photoInput'),
+    scannerBox: document.getElementById('scannerBox'),
+    scanVideo: document.getElementById('scanVideo'),
+    scanStatus: document.getElementById('scanStatus'),
+    scanCloseBtn: document.getElementById('scanCloseBtn'),
+    pasteToggleBtn: document.getElementById('pasteToggleBtn'),
+    pasteRow: document.getElementById('pasteRow'),
+    qrPasteInput: document.getElementById('qrPasteInput'),
+    qrPasteBtn: document.getElementById('qrPasteBtn'),
+    ticketErr: document.getElementById('ticketErr'),
+    ticketList: document.getElementById('ticketList')
   };
 
   /* -------- basic helpers -------- */
@@ -1432,6 +1606,718 @@
     }
   }
 
+  /* -------- QR tickets: parser, storage, render -------- */
+  var QR_TYPE_LABEL = { q: '자동', m: '수동', n: '반자동', s: '반자동', a: '기타' };
+  var ticketState = { items: [], expanded: {} };
+  var armedBtn = null;
+  var armedTimer = null;
+  var scanCanvas = null;
+  var detectorPromise = null;
+
+  function qrTypeLabel(ch) {
+    ch = String(ch || '').toLowerCase();
+    return QR_TYPE_LABEL[ch] || '기타';
+  }
+
+  // 동행복권 로또 6/45 용지 QR 파서
+  // 형식: [URL]?v=회차(3~4자리) + ([영문 구분자][12자리=2자리 번호 6개]) × 최대 5게임 + 발행 일련번호
+  function parseLottoQr(raw) {
+    var original = String(raw == null ? '' : raw).trim();
+    if (!original) return { error: 'QR 내용이 비어 있어요.' };
+    if (original.length > 2048) return { error: 'QR 내용이 너무 길어요. 로또 용지의 QR이 아니에요.' };
+    var s = original;
+    try { s = decodeURIComponent(s); } catch (e) {}
+    s = s.replace(/\s+/g, '');
+    var payload = '';
+    var m = /[?&]v=([^&#]+)/i.exec(s);
+    if (m) payload = m[1];
+    else if (/^v=/i.test(s)) payload = s.slice(2);
+    else if (/^\d{3,4}[A-Za-z]/.test(s)) payload = s;
+    if (!payload) return { error: '동행복권 로또 6/45 용지의 QR이 아니에요.' };
+    var rm = /^(\d{3,4})/.exec(payload);
+    if (!rm) return { error: 'QR에서 회차를 찾지 못했어요.' };
+    var round = parseInt(rm[1], 10);
+    if (!(round >= 1 && round <= 9999)) return { error: 'QR의 회차가 올바르지 않아요.' };
+    var rest = payload.slice(rm[0].length);
+    var games = [], invalid = 0, blanks = 0;
+    var re = /([A-Za-z])(\d{12})/g, g;
+    while ((g = re.exec(rest)) && games.length < 5) {
+      var type = g[1].toLowerCase();
+      var digits = g[2];
+      if (digits === '000000000000') { blanks++; continue; }
+      var nums = [], seen = {}, ok = true;
+      for (var i = 0; i < 12; i += 2) {
+        var n = parseInt(digits.slice(i, i + 2), 10);
+        if (!(n >= 1 && n <= 45) || seen[n]) { ok = false; break; }
+        seen[n] = true;
+        nums.push(n);
+      }
+      if (!ok) { invalid++; continue; }
+      games.push({ type: type, typeLabel: qrTypeLabel(type), nums: nums });
+    }
+    if (!games.length) {
+      if (invalid) return { error: 'QR의 게임 번호 형식을 읽지 못했어요. 용지가 손상되지 않았는지 확인해 주세요.' };
+      return { error: 'QR에서 로또 게임 번호를 찾지 못했어요.' };
+    }
+    return { round: round, games: games, invalid: invalid, blanks: blanks, raw: original };
+  }
+
+  function ticketId(round, type, nums) {
+    return round + '-' + type + '-' + nums.slice().sort(function (a, b) { return a - b; }).join('-');
+  }
+  function cleanTicket(t) {
+    if (!t || typeof t !== 'object') return null;
+    var round = parseInt(t.round, 10);
+    if (!(round >= 1 && round <= 9999)) return null;
+    if (!t.nums || t.nums.length !== 6) return null;
+    var nums = [], seen = {};
+    for (var i = 0; i < 6; i++) {
+      var n = parseInt(t.nums[i], 10);
+      if (!(n >= 1 && n <= 45) || seen[n]) return null;
+      seen[n] = true;
+      nums.push(n);
+    }
+    var type = String(t.type || 'q').toLowerCase();
+    if (!/^[a-z]$/.test(type)) type = 'q';
+    var savedAt = Number(t.savedAt) || 0;
+    return { id: ticketId(round, type, nums), round: round, type: type, typeLabel: qrTypeLabel(type), nums: nums, savedAt: savedAt, source: String(t.source || '') };
+  }
+  function loadTickets() {
+    var raw = null;
+    try { raw = localStorage.getItem(TICKET_STORE_KEY); } catch (e) { raw = null; }
+    if (!raw) return [];
+    try {
+      var data = JSON.parse(raw);
+      var list = data && data.tickets ? data.tickets : (data && data.length ? data : []);
+      var out = [], seen = {};
+      for (var i = 0; i < list.length; i++) {
+        var t = cleanTicket(list[i]);
+        if (t && !seen[t.id]) { seen[t.id] = true; out.push(t); }
+      }
+      out.sort(function (a, b) { return (b.round - a.round) || (a.savedAt - b.savedAt); });
+      return out;
+    } catch (e) { return []; }
+  }
+  function saveTickets() {
+    try {
+      localStorage.setItem(TICKET_STORE_KEY, JSON.stringify({ version: 1, tickets: ticketState.items }));
+      return true;
+    } catch (e) { return false; }
+  }
+  function roundData(round) { return ROUND_MAP[round] || null; }
+  function parseYmdUtc(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+    if (!m) return NaN;
+    return Date.UTC(+m[1], +m[2] - 1, +m[3]);
+  }
+  function drawDateForRound(round) {
+    var r = roundData(round);
+    if (r) return r[1];
+    var base = parseYmdUtc(LAST_ROUND[1]);
+    if (isNaN(base) || round <= LAST_ROUND_NO) return '';
+    var d = new Date(base + (round - LAST_ROUND_NO) * 7 * 86400000);
+    return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+  }
+  function dateLabel(iso) {
+    var t = parseYmdUtc(iso);
+    if (isNaN(t)) return '';
+    var d = new Date(t);
+    var wd = ['일', '월', '화', '수', '목', '금', '토'][d.getUTCDay()];
+    return iso + ' (' + wd + ')';
+  }
+  function drawCountdown(iso) {
+    var t = parseYmdUtc(iso);
+    if (isNaN(t)) return '';
+    var now = new Date();
+    var today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    var diff = Math.round((t - today) / 86400000);
+    if (diff === 0) return '오늘 추첨';
+    if (diff === 1) return '내일 추첨';
+    if (diff > 1 && diff <= 7) return 'D-' + diff;
+    return '';
+  }
+  function compareGame(nums, r) {
+    var set = {}, i;
+    for (i = 0; i < nums.length; i++) set[nums[i]] = true;
+    var m = 0, matched = [];
+    for (i = 0; i < 6; i++) if (set[r[2][i]]) { m++; matched.push(r[2][i]); }
+    var rank = 0;
+    if (m === 6) rank = 1;
+    else if (m === 5) rank = set[r[3]] ? 2 : 3;
+    else if (m === 4) rank = 4;
+    else if (m === 3) rank = 5;
+    matched.sort(function (a, b) { return a - b; });
+    return { rank: rank, m: m, matched: matched, bonusHit: rank === 2, bonus: r[3], prize: rank ? r[6 + rank] : 0 };
+  }
+  function addParsedTicket(parsed, source) {
+    var have = {}, i;
+    for (i = 0; i < ticketState.items.length; i++) have[ticketState.items[i].id] = true;
+    var added = [], dup = 0, now = Date.now();
+    for (i = 0; i < parsed.games.length; i++) {
+      var g = parsed.games[i];
+      var id = ticketId(parsed.round, g.type, g.nums);
+      if (have[id]) { dup++; continue; }
+      have[id] = true;
+      var item = {
+        id: id, round: parsed.round, type: g.type, typeLabel: g.typeLabel,
+        nums: g.nums, savedAt: now + added.length, source: source || ''
+      };
+      ticketState.items.push(item);
+      added.push(item);
+      ticketState.expanded[id] = true;
+    }
+    if (added.length) {
+      ticketState.items.sort(function (a, b) { return (b.round - a.round) || (a.savedAt - b.savedAt); });
+      if (!saveTickets()) showToast('저장에 실패했어요. 시크릿 모드에서는 이 화면에만 남아요');
+    }
+    renderTickets();
+    return { added: added.length, dup: dup, ids: added.map(function (x) { return x.id; }) };
+  }
+
+  function ticketHistSummary(res) {
+    if (!res) return '';
+    if (!res.total) return '역대 당첨 없음';
+    if (res.best) return '최고 ' + res.best.rank + '등 · 총 ' + fmt(res.total) + '원';
+    return '총 ' + fmt(res.total) + '원';
+  }
+  function histRanksHTML(res) {
+    var h = '';
+    for (var rk = 1; rk <= 5; rk++) {
+      var cnt = res.counts[rk], has = cnt > 0;
+      h += '<button type="button" class="rank-row' + (has ? '' : ' zero') + '" data-rank="' + rk + '"'
+        + (has ? '' : ' disabled') + ' aria-expanded="false">'
+        + '<span class="rank-name">' + rk + '등</span>'
+        + '<span class="rank-count">' + cnt + '회</span>'
+        + '<span class="rank-amt">' + fmt(res.amounts[rk]) + '원</span>'
+        + '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (has ? '' : ' style="visibility:hidden"') + '><path d="M6 9l6 6 6-6"/></svg>'
+        + '</button>';
+      if (has) {
+        h += '<div class="rank-detail" data-detail="' + rk + '" hidden>' + winsDetailHTML(res.wins[rk]) + '</div>';
+      }
+    }
+    return h;
+  }
+  function gameDrawHTML(nums, round) {
+    var r = roundData(round);
+    if (!r) {
+      var iso = drawDateForRound(round);
+      var cd = iso ? drawCountdown(iso) : '';
+      return '<div class="tg-draw pending">⏳ 제' + round + '회 · 추첨 전'
+        + (iso ? ' <span>' + esc(dateLabel(iso)) + (cd ? ' · ' + esc(cd) : '') + '</span>' : '')
+        + '</div>';
+    }
+    var c = compareGame(nums, r);
+    if (c.rank) {
+      var how = c.bonusHit ? '5개 + 보너스 일치' : c.m + '개 일치';
+      return '<div class="tg-draw hit">🎉 제' + round + '회 <b>' + c.rank + '등</b> · <b>' + fmt(c.prize) + '원</b>'
+        + '<span>(' + how + ')</span>'
+        + '<span class="match-balls">' + c.matched.map(function (n) { return ballHTML(n, 'xs'); }).join('')
+        + (c.bonusHit ? '<span class="plus">+</span>' + ballHTML(c.bonus, 'xs') : '') + '</span></div>';
+    }
+    return '<div class="tg-draw">제' + round + '회 결과 · <b>낙첨</b> <span>' + c.m + '개 일치</span></div>';
+  }
+  function histPanelHTML(nums, res) {
+    res = res || evaluate(nums);
+    var netStr = (res.net > 0 ? '+' : '') + fmt(res.net) + '원';
+    var netCls = res.net > 0 ? 'pos' : (res.net < 0 ? 'neg' : '');
+    var bestTxt = res.best ? (res.best.rank + '등 · ' + fmt(res.best.win.prize) + '원') : '없음';
+    var totalStr = fmt(res.total) + '원';
+    return '<div class="hist-top"><span class="k">1~' + LAST_ROUND_NO + '회 전수 대조</span><span class="badge">1~' + LAST_ROUND_NO + '회</span></div>'
+      + '<div class="stats">'
+      + '<div class="stat primary"><span class="k">총 당첨금</span><b class="' + statClass(totalStr).trim() + '">' + totalStr + '</b></div>'
+      + '<div class="stat"><span class="k">최고 성적</span><b class="sm">' + esc(bestTxt) + '</b></div>'
+      + '<div class="stat"><span class="k">순손익</span><b class="' + netCls + ' sm">' + netStr + '</b></div>'
+      + '<div class="stat"><span class="k">원금 회수율</span><b class="sm">' + fmtPct(res.roi) + '</b></div>'
+      + '</div>'
+      + '<div class="ranks">' + histRanksHTML(res) + '</div>'
+      + '<p class="tg-hist-note">1,000원 × ' + fmt(N_ROUNDS) + '회 = ' + fmt(res.invest) + '원 기준 · 4·5등은 회차 당시 실제 지급액</p>';
+  }
+  function renderTickets() {
+    var items = ticketState.items;
+    var total = items.length;
+    els.ticketCountBadge.hidden = total === 0;
+    els.ticketCountBadge.textContent = total + '게임';
+    if (!total) {
+      els.ticketList.innerHTML = '<div class="box ticket-empty">아직 저장한 로또 용지가 없어요.<br>위 <b>📷 카메라로 QR 스캔</b>을 눌러 동행복권 용지의 QR을 비춰보세요.</div>';
+      return;
+    }
+    var groups = {}, rounds = [];
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (!groups[it.round]) { groups[it.round] = []; rounds.push(it.round); }
+      groups[it.round].push(it);
+    }
+    rounds.sort(function (a, b) { return b - a; });
+    var h = '';
+    for (var gi = 0; gi < rounds.length; gi++) {
+      var round = rounds[gi];
+      var list = groups[round];
+      var r = roundData(round);
+      var iso = r ? r[1] : drawDateForRound(round);
+      var drawHTML;
+      if (r) {
+        drawHTML = '<div class="round-draw"><span class="k">제' + round + '회 당첨번호</span>'
+          + r[2].map(function (n) { return ballHTML(n); }).join('')
+          + '<span class="plus">+</span>' + ballHTML(r[3])
+          + '</div>';
+      } else {
+        var cd = iso ? drawCountdown(iso) : '';
+        drawHTML = '<div class="round-draw"><span class="k">제' + round + '회</span><span class="upcoming">추첨 전</span>'
+          + (iso ? '<span>' + esc(dateLabel(iso)) + ' 추첨' + (cd ? ' · ' + esc(cd) : '') + '</span>' : '')
+          + '</div>';
+      }
+      h += '<div class="round-card" data-round="' + round + '">'
+        + '<div class="round-head"><div><span class="round-title">제' + round + '회</span><span class="round-date">' + esc(dateLabel(iso)) + '</span></div>'
+        + '<button type="button" class="mini-btn round-del" data-round-del="' + round + '">회차 삭제</button></div>'
+        + drawHTML
+        + '<div class="round-games">';
+      for (var j = 0; j < list.length; j++) {
+        var it2 = list[j];
+        var res = evaluate(it2.nums);
+        var open = !!ticketState.expanded[it2.id];
+        h += '<div class="ticket-game" data-id="' + esc(it2.id) + '">'
+          + '<div class="tg-row">'
+          + '<span class="tg-type">' + esc(it2.typeLabel || qrTypeLabel(it2.type)) + '</span>'
+          + '<div class="tg-balls">' + it2.nums.map(function (n) { return ballHTML(n); }).join('') + '</div>'
+          + '<button type="button" class="tg-del" data-del="' + esc(it2.id) + '" aria-label="제' + it2.round + '회 ' + it2.nums.join(' ') + ' 게임 삭제">✕</button>'
+          + '</div>'
+          + gameDrawHTML(it2.nums, it2.round)
+          + '<button type="button" class="tg-hist-btn' + (open ? ' open' : '') + '" data-hist="' + esc(it2.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '">'
+          + '<span>📊 1~' + LAST_ROUND_NO + '회 성적</span>'
+          + '<span class="tg-hist-sum">' + esc(ticketHistSummary(res)) + '</span>'
+          + '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
+          + '</button>'
+          + '<div class="tg-hist-panel"' + (open ? '' : ' hidden') + '>' + histPanelHTML(it2.nums, res) + '</div>'
+          + '</div>';
+      }
+      h += '</div></div>';
+    }
+    els.ticketList.innerHTML = h;
+  }
+  function disarmButton() {
+    if (armedBtn) {
+      armedBtn.classList.remove('armed');
+      if (armedBtn.hasAttribute('data-orig')) armedBtn.textContent = armedBtn.getAttribute('data-orig');
+      armedBtn.removeAttribute('data-orig');
+    }
+    armedBtn = null;
+    if (armedTimer) { clearTimeout(armedTimer); armedTimer = null; }
+  }
+  function armButton(btn, armedText) {
+    disarmButton();
+    btn.setAttribute('data-orig', btn.textContent);
+    btn.textContent = armedText;
+    btn.classList.add('armed');
+    armedBtn = btn;
+    armedTimer = setTimeout(function () { disarmButton(); }, 3200);
+  }
+  function deleteGame(id) {
+    var next = [];
+    for (var i = 0; i < ticketState.items.length; i++) if (ticketState.items[i].id !== id) next.push(ticketState.items[i]);
+    if (next.length === ticketState.items.length) return;
+    ticketState.items = next;
+    delete ticketState.expanded[id];
+    saveTickets();
+    renderTickets();
+    showToast('게임을 삭제했어요');
+  }
+  function deleteRound(round) {
+    var next = [];
+    for (var i = 0; i < ticketState.items.length; i++) if (ticketState.items[i].round !== round) next.push(ticketState.items[i]);
+    if (next.length === ticketState.items.length) return;
+    ticketState.items = next;
+    saveTickets();
+    renderTickets();
+    showToast('제' + round + '회 기록을 삭제했어요');
+  }
+
+  /* -------- QR scanner: live camera + photo fallback + paste -------- */
+  var scanner = {
+    open: false, stream: null, raf: 0, session: 0, detector: null,
+    busy: false, lastScan: 0, lastBadText: '', lastBadAt: 0,
+    nativeFails: 0, nativeEmpty: 0, nativeDead: false
+  };
+
+  function getScanCanvas(w, h) {
+    if (!scanCanvas) scanCanvas = document.createElement('canvas');
+    if (scanCanvas.width !== w) scanCanvas.width = w;
+    if (scanCanvas.height !== h) scanCanvas.height = h;
+    return scanCanvas;
+  }
+  function getQrDetector() {
+    if (detectorPromise) return detectorPromise;
+    if (typeof window.BarcodeDetector !== 'function') {
+      detectorPromise = Promise.resolve(null);
+      return detectorPromise;
+    }
+    detectorPromise = new Promise(function (resolve) {
+      var done = function (det) { resolve(det || null); };
+      try {
+        var BD = window.BarcodeDetector;
+        if (typeof BD.getSupportedFormats === 'function') {
+          BD.getSupportedFormats().then(function (fmts) {
+            if (fmts && fmts.indexOf && fmts.indexOf('qr_code') < 0) { done(null); return; }
+            try { done(new BD({ formats: ['qr_code'] })); } catch (e2) { done(null); }
+          }, function () {
+            try { done(new BD({ formats: ['qr_code'] })); } catch (e2) { done(null); }
+          });
+        } else {
+          done(new BD({ formats: ['qr_code'] }));
+        }
+      } catch (e) { done(null); }
+    });
+    return detectorPromise;
+  }
+  function setScanStatus(msg, cls) {
+    els.scanStatus.textContent = msg || '';
+    els.scanStatus.className = 'scan-status' + (cls ? ' ' + cls : '');
+  }
+  function showTicketErr(msg) {
+    els.ticketErr.textContent = msg;
+    els.ticketErr.hidden = false;
+  }
+  function clearTicketErr() {
+    els.ticketErr.textContent = '';
+    els.ticketErr.hidden = true;
+  }
+  function stopStreamTracks(stream) {
+    try {
+      var tracks = stream && stream.getTracks ? stream.getTracks() : [];
+      for (var i = 0; i < tracks.length; i++) { try { tracks[i].stop(); } catch (e) {} }
+    } catch (e) {}
+  }
+  function stopScanner() {
+    scanner.open = false;
+    scanner.session++;
+    if (scanner.raf) {
+      try { cancelAnimationFrame(scanner.raf); } catch (e) {}
+      scanner.raf = 0;
+    }
+    if (scanner.stream) {
+      stopStreamTracks(scanner.stream);
+      scanner.stream = null;
+    }
+    try { els.scanVideo.pause(); } catch (e) {}
+    try { els.scanVideo.srcObject = null; } catch (e) {}
+    els.scannerBox.hidden = true;
+    els.scanActions.hidden = false;
+    els.scanOpenBtn.disabled = false;
+    setScanStatus('', '');
+  }
+  function detectVideoWithJsQR(video) {
+    if (typeof window.jsQR !== 'function') return '';
+    var vw = video.videoWidth, vh = video.videoHeight;
+    if (!vw || !vh) return '';
+    var scale = Math.min(1, 760 / Math.max(vw, vh));
+    var w = Math.max(1, Math.round(vw * scale)), h = Math.max(1, Math.round(vh * scale));
+    var cv = getScanCanvas(w, h);
+    var ctx = cv.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(video, 0, 0, w, h);
+    var img = ctx.getImageData(0, 0, w, h);
+    var code = window.jsQR(img.data, w, h, { inversionAttempts: 'attemptBoth' });
+    return code && code.data ? code.data : '';
+  }
+  function detectFromVideo(video) {
+    if (scanner.detector && !scanner.nativeDead) {
+      return scanner.detector.detect(video).then(function (codes) {
+        scanner.nativeFails = 0;
+        if (codes && codes.length) {
+          for (var i = 0; i < codes.length; i++) {
+            if (codes[i] && codes[i].rawValue) { scanner.nativeEmpty = 0; return codes[i].rawValue; }
+          }
+        }
+        scanner.nativeEmpty = (scanner.nativeEmpty || 0) + 1;
+        if (scanner.nativeEmpty % 8 === 0) return detectVideoWithJsQR(video);
+        return '';
+      }, function () {
+        scanner.nativeFails = (scanner.nativeFails || 0) + 1;
+        if (scanner.nativeFails >= 3) scanner.nativeDead = true;
+        return detectVideoWithJsQR(video);
+      });
+    }
+    return Promise.resolve(detectVideoWithJsQR(video));
+  }
+  function startScanLoop(session) {
+    var video = els.scanVideo;
+    scanner.busy = false;
+    scanner.lastScan = 0;
+    function tick(ts) {
+      if (!scanner.open || session !== scanner.session) return;
+      scanner.raf = requestAnimationFrame(tick);
+      if (scanner.busy) return;
+      var now = (typeof ts === 'number') ? ts : Date.now();
+      if (now - scanner.lastScan < 130) return;
+      if (!video.videoWidth || !video.videoHeight || video.readyState < 2) return;
+      scanner.lastScan = now;
+      scanner.busy = true;
+      detectFromVideo(video).then(function (text) {
+        scanner.busy = false;
+        if (!scanner.open || session !== scanner.session) return;
+        if (text) onScanText(text, 'camera');
+      }, function () {
+        scanner.busy = false;
+      });
+    }
+    scanner.raf = requestAnimationFrame(tick);
+  }
+  function openScanner() {
+    clearTicketErr();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showTicketErr('이 브라우저에서는 실시간 카메라를 열 수 없어요. 🖼️ 사진으로 불러오기로 용지 사진을 찍어 주세요.');
+      return;
+    }
+    if (scanner.open) return;
+    scanner.open = true;
+    scanner.nativeFails = 0;
+    scanner.nativeEmpty = 0;
+    scanner.nativeDead = false;
+    scanner.lastBadText = '';
+    scanner.lastBadAt = 0;
+    var mySession = ++scanner.session;
+    els.scanActions.hidden = true;
+    els.scannerBox.hidden = false;
+    els.scanOpenBtn.disabled = true;
+    setScanStatus('카메라를 준비하는 중…', '');
+    getQrDetector().then(function (det) { scanner.detector = det; });
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
+      .then(function (stream) {
+        if (!scanner.open || mySession !== scanner.session) { stopStreamTracks(stream); return; }
+        scanner.stream = stream;
+        var video = els.scanVideo;
+        try { video.srcObject = stream; } catch (e) {}
+        try {
+          var playP = video.play();
+          if (playP && playP.catch) playP.catch(function () {});
+        } catch (e2) {}
+        try {
+          var tracks = stream.getVideoTracks ? stream.getVideoTracks() : [];
+          for (var i = 0; i < tracks.length; i++) {
+            tracks[i].onended = function () {
+              if (scanner.open) setScanStatus('카메라가 꺼졌어요. 다시 열어 주세요.', 'warn');
+            };
+          }
+        } catch (e3) {}
+        setScanStatus('용지의 QR 코드를 네모 안에 맞춰 주세요', '');
+        startScanLoop(mySession);
+      }, function (err) {
+        if (mySession !== scanner.session) return;
+        stopScanner();
+        var name = err && err.name ? err.name : '';
+        var msg;
+        if (name === 'NotAllowedError' || name === 'SecurityError') {
+          msg = '카메라 권한이 거부됐어요. 브라우저 주소창의 카메라 권한을 허용하거나, 🖼️ 사진으로 불러오기로 용지 사진을 찍어 주세요.';
+        } else if (name === 'NotFoundError' || name === 'OverconstrainedError') {
+          msg = '카메라를 찾을 수 없어요. 🖼️ 사진으로 불러오기로 용지 사진을 찍어 주세요.';
+        } else if (name === 'NotReadableError') {
+          msg = '다른 앱이 카메라를 쓰고 있어요. 그 앱을 닫고 다시 시도하거나 🖼️ 사진으로 불러와 주세요.';
+        } else {
+          msg = '카메라를 열지 못했어요. 🖼️ 사진으로 불러오기를 이용해 주세요.';
+        }
+        showTicketErr(msg);
+      });
+  }
+  function detectImageElement(img) {
+    var nw = img.naturalWidth || img.width || 0, nh = img.naturalHeight || img.height || 0;
+    if (!nw || !nh) return Promise.resolve('');
+    var scales = [1600, 1000];
+    return getQrDetector().then(function (det) {
+      function tryAt(idx, useNative) {
+        if (idx >= scales.length) return Promise.resolve('');
+        var scale = Math.min(1, scales[idx] / Math.max(nw, nh));
+        if (nw * nh * scale * scale > 16000000) scale = Math.sqrt(16000000 / (nw * nh));
+        var w = Math.max(1, Math.round(nw * scale)), h = Math.max(1, Math.round(nh * scale));
+        var cv = getScanCanvas(w, h);
+        var ctx = cv.getContext('2d', { willReadFrequently: true });
+        try { ctx.drawImage(img, 0, 0, w, h); } catch (e) { return Promise.resolve(''); }
+        if (useNative && det) {
+          return det.detect(cv).then(function (codes) {
+            if (codes && codes.length && codes[0] && codes[0].rawValue) return codes[0].rawValue;
+            return tryAt(idx, false);
+          }, function () { return tryAt(idx, false); });
+        }
+        if (typeof window.jsQR === 'function') {
+          try {
+            var data = ctx.getImageData(0, 0, w, h);
+            var code = window.jsQR(data.data, w, h, { inversionAttempts: 'attemptBoth' });
+            if (code && code.data) return Promise.resolve(code.data);
+          } catch (e2) {}
+        }
+        return tryAt(idx + 1, !!det);
+      }
+      return tryAt(0, !!det);
+    });
+  }
+  function loadImageFile(file) {
+    return new Promise(function (resolve, reject) {
+      var url = null;
+      try { url = URL.createObjectURL(file); } catch (e) {}
+      var img = new Image();
+      var done = function (ok) {
+        if (url) { try { URL.revokeObjectURL(url); } catch (e2) {} }
+        if (ok) resolve(img); else reject(new Error('load'));
+      };
+      img.onload = function () { done(true); };
+      img.onerror = function () { done(false); };
+      if (url) {
+        img.src = url;
+      } else {
+        try {
+          var fr = new FileReader();
+          fr.onload = function () { img.src = fr.result; };
+          fr.onerror = function () { reject(new Error('read')); };
+          fr.readAsDataURL(file);
+        } catch (e3) { reject(e3); }
+      }
+    });
+  }
+  function setPhotoBusy(busy) {
+    els.photoPickBtn.disabled = !!busy;
+    els.photoPickBtn.textContent = busy ? '🔍 사진 읽는 중…' : '🖼️ 사진으로 불러오기';
+  }
+  function handlePhotoFile(file) {
+    if (!file) return;
+    if (file.type && !/^image\//i.test(file.type)) {
+      showTicketErr('이미지 파일만 불러올 수 있어요.');
+      return;
+    }
+    clearTicketErr();
+    setPhotoBusy(true);
+    loadImageFile(file).then(function (img) {
+      return detectImageElement(img);
+    }).then(function (text) {
+      setPhotoBusy(false);
+      if (!text) {
+        showTicketErr('사진에서 QR을 읽지 못했어요. QR 부분이 선명하고 반듯하게 나온 사진으로 다시 시도해 주세요.');
+        return;
+      }
+      onScanText(text, 'photo');
+    }, function () {
+      setPhotoBusy(false);
+      showTicketErr('사진을 불러오지 못했어요. 다른 사진으로 다시 시도해 주세요.');
+    });
+  }
+  function onScanText(text, source) {
+    var trimmed = String(text == null ? '' : text).trim();
+    if (!trimmed) return false;
+    var now = Date.now();
+    if (source === 'camera' && trimmed === scanner.lastBadText && now - scanner.lastBadAt < 1800) return false;
+    var parsed = parseLottoQr(trimmed);
+    if (parsed.error) {
+      if (source === 'camera') {
+        scanner.lastBadText = trimmed;
+        scanner.lastBadAt = now;
+        setScanStatus(parsed.error + ' 다른 QR을 비춰 주세요.', 'warn');
+      } else {
+        showTicketErr(parsed.error);
+      }
+      return false;
+    }
+    if (source === 'camera') stopScanner();
+    clearTicketErr();
+    var res = addParsedTicket(parsed, source);
+    var msg;
+    if (res.added > 0 && res.dup > 0) msg = '제' + parsed.round + '회 ' + res.added + '게임 저장 · 이미 있던 ' + res.dup + '게임은 건너뜀';
+    else if (res.added > 0) msg = '제' + parsed.round + '회 ' + res.added + '게임을 저장했어요';
+    else msg = '제' + parsed.round + '회 게임은 이미 저장돼 있어요 (' + res.dup + '게임)';
+    showToast(msg);
+    scrollToRound(parsed.round);
+    return true;
+  }
+  function scrollToRound(round) {
+    var card = els.ticketList.querySelector ? els.ticketList.querySelector('.round-card[data-round="' + round + '"]') : null;
+    if (!card) return;
+    try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+    card.classList.remove('flash');
+    void card.offsetWidth;
+    card.classList.add('flash');
+    setTimeout(function () { card.classList.remove('flash'); }, 1200);
+  }
+  function pickPhoto() {
+    if (!els.photoInput) return;
+    clearTicketErr();
+    try { els.photoInput.value = ''; } catch (e) {}
+    els.photoInput.click();
+  }
+  function bindTicketEvents() {
+    els.scanOpenBtn.addEventListener('click', openScanner);
+    els.scanCloseBtn.addEventListener('click', function () { stopScanner(); });
+    els.photoPickBtn.addEventListener('click', pickPhoto);
+    els.photoInput.addEventListener('change', function () {
+      var f = els.photoInput.files && els.photoInput.files[0];
+      if (f) handlePhotoFile(f);
+    });
+    els.pasteToggleBtn.addEventListener('click', function () {
+      var wasHidden = els.pasteRow.hidden;
+      els.pasteRow.hidden = !wasHidden;
+      els.pasteToggleBtn.setAttribute('aria-expanded', wasHidden ? 'true' : 'false');
+      els.pasteToggleBtn.textContent = wasHidden ? 'QR 문자열 붙여넣기 닫기' : 'QR 문자열 직접 붙여넣기';
+      if (wasHidden) { try { els.qrPasteInput.focus(); } catch (e) {} }
+    });
+    els.qrPasteBtn.addEventListener('click', function () {
+      var v = els.qrPasteInput.value;
+      if (!v || !v.trim()) { showTicketErr('붙여넣을 QR 문자열을 넣어 주세요.'); return; }
+      if (onScanText(v, 'paste')) {
+        els.qrPasteInput.value = '';
+        els.pasteRow.hidden = true;
+        els.pasteToggleBtn.setAttribute('aria-expanded', 'false');
+        els.pasteToggleBtn.textContent = 'QR 문자열 직접 붙여넣기';
+      }
+    });
+    els.qrPasteInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.keyCode === 13) { e.preventDefault(); els.qrPasteBtn.click(); }
+    });
+    els.qrPasteInput.addEventListener('input', function () { if (!els.ticketErr.hidden) clearTicketErr(); });
+
+    els.ticketList.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var delBtn = t.closest('.tg-del');
+      if (delBtn) {
+        if (armedBtn === delBtn) { disarmButton(); deleteGame(delBtn.getAttribute('data-del')); }
+        else armButton(delBtn, '삭제?');
+        return;
+      }
+      var roundDel = t.closest('.round-del');
+      if (roundDel) {
+        if (armedBtn === roundDel) { disarmButton(); deleteRound(parseInt(roundDel.getAttribute('data-round-del'), 10)); }
+        else armButton(roundDel, '한 번 더!');
+        return;
+      }
+      var histBtn = t.closest('.tg-hist-btn');
+      if (histBtn) {
+        var hid = histBtn.getAttribute('data-hist');
+        var game = histBtn.closest('.ticket-game');
+        var panel = game ? game.querySelector('.tg-hist-panel') : null;
+        var openNow = histBtn.getAttribute('aria-expanded') === 'true';
+        histBtn.setAttribute('aria-expanded', openNow ? 'false' : 'true');
+        if (openNow) histBtn.classList.remove('open'); else histBtn.classList.add('open');
+        if (panel) panel.hidden = openNow;
+        if (openNow) delete ticketState.expanded[hid]; else ticketState.expanded[hid] = true;
+        return;
+      }
+      var row = t.closest('.rank-row');
+      if (row && !row.disabled) {
+        var rk = row.getAttribute('data-rank');
+        var wrap = row.closest('.ranks');
+        var detail = wrap && wrap.querySelector ? wrap.querySelector('.rank-detail[data-detail="' + rk + '"]') : null;
+        var isOpen = row.getAttribute('aria-expanded') === 'true';
+        row.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+        if (isOpen) row.classList.remove('open'); else row.classList.add('open');
+        if (detail) detail.hidden = isOpen;
+      }
+    });
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden && scanner.open) stopScanner();
+    });
+    window.addEventListener('pagehide', function () { if (scanner.open) stopScanner(); });
+  }
+  function initTickets() {
+    ticketState.items = loadTickets();
+    renderTickets();
+    bindTicketEvents();
+  }
+
   /* -------- events -------- */
   function bindEvents() {
     els.modeBirth.addEventListener('click', function () { if (state.mode !== 'birth') setMode('birth'); });
@@ -1575,6 +2461,7 @@
     renderDateRows();
     renderManual();
     bindEvents();
+    initTickets();
     readQuery();
     if (!state.result) renderResult();
   }
@@ -1592,7 +2479,17 @@
     generateFromRows: generateFromRows,
     nextCombo: nextCombo,
     setManual: setManual,
-    sample: applySample
+    sample: applySample,
+    parseLottoQr: parseLottoQr,
+    addParsedTicket: addParsedTicket,
+    loadTickets: loadTickets,
+    renderTickets: renderTickets,
+    ticketState: function () { return ticketState; },
+    openScanner: openScanner,
+    stopScanner: stopScanner,
+    scannerState: function () { return scanner; },
+    onScanText: onScanText,
+    TICKET_STORE_KEY: TICKET_STORE_KEY
   };
 
   init();
